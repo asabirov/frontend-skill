@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.2 — 2026-12-01
+
+### Changed
+
+- **Public install steps.** The README gives the public install command, the update command and the command that removes the skill. The install command installs the latest version and does not stop for a prompt. ([#9](https://github.com/asabirov/frontend-skill/pull/9), [#12](https://github.com/asabirov/frontend-skill/pull/12), [#14](https://github.com/asabirov/frontend-skill/pull/14))
+- **How it works.** The README shows a diagram of how a front-end task reaches the agent and which rules apply. ([#9](https://github.com/asabirov/frontend-skill/pull/9))
+- **Overlap table.** The overlap table in the README has no row for the back-end skill. ([#17](https://github.com/asabirov/frontend-skill/pull/17))
+
+The rules in `SKILL.md` do not change.
+
 ## 0.2.1 — 2026-11-18
 
 ### Changed
