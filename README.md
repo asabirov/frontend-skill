@@ -5,7 +5,7 @@
 
 An agent skill with rules for front-end code. The agent reads it when it builds, changes, reviews or fixes a web front end.
 
-![A front-end task reaches the agent. A visual brief or approved design sets how the screen looks. The 19 rules in SKILL.md set how the code delivers it.](assets/how-it-works.png)
+![A front-end task reaches the agent. A visual brief or approved design sets how the screen looks. The 26 rules in SKILL.md set how the code delivers it.](assets/how-it-works.png)
 
 ## Install
 
@@ -45,6 +45,8 @@ Then ask your agent to build or fix a screen.
 | Browser tests that depend on the local time zone | 14 |
 | Screenshots of an old build | 15 |
 | Lockfiles that a different npm rewrites | 18, 19 |
+| Accessibility, CSS, page-speed and screenshot faults that no check stops | 20 to 24 |
+| A check that starts a different browser on each machine | 25 |
 
 ## What it turned down
 
@@ -57,12 +59,13 @@ Then ask your agent to build or fix a screen.
 
 ## Other skills
 
-Before the first release, each rule was compared with these skills. No rule conflicts with or repeats one of theirs.
+Each rule was compared with these skills. No rule conflicts with or repeats one of theirs.
 
 | Skill | It covers | This skill |
 | --- | --- | --- |
 | `design` | The look: reflow at narrow widths, visible focus, reduced motion, states to render, design tokens, native controls | How code delivers those results, such as `:focus-visible` and the reduced-motion media query. No tokens or native controls |
 | `code-smells` | Code size, complexity, duplication, imports | No size or duplication limit |
+| `strict-checks` | The checks of every repo in `make check`, such as the linter, the architecture rules and the secret scan | Only the UI checks of `make check`: accessibility, CSS lint, page speed and screenshots |
 | `agent-browser` | How to drive a browser and take a screenshot | Which page to capture |
 | `run` | How to start the app | A fresh build before a screenshot |
 
