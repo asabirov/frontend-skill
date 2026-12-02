@@ -3,7 +3,7 @@ name: frontend
 description: "Rules for front-end code: layout code that holds at every width, keyboard focus and reduced motion in CSS and scripts, CSS specificity, component state, browser tests and screenshots, installs from a frozen lockfile with a pinned package manager, and the UI checks of `make check`: accessibility, CSS lint, page speed and screenshot comparison. Use when building, changing, reviewing or fixing front-end code, or adding the UI checks to a repo with screens. Not for how a screen looks, not for server-side code, and not for the checks of every repo, which the `strict-checks` skill gives."
 license: Apache-2.0. Complete terms in LICENSE.
 metadata:
-  version: "0.2.2"
+  version: "0.3.0"
 ---
 
 # Frontend
