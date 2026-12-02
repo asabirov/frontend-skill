@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-02
+
+### Added
+
+- **UI checks.** The agent adds five UI checks to `make check` in a repo with screens and runs them: accessibility rules in the markup, an axe scan of each screen, a CSS lint, a page-speed budget and a screenshot comparison. The checks use the Chromium that Playwright installs. ([#21](https://github.com/asabirov/frontend-skill/pull/21))
+- **Pointer to `strict-checks`.** The skill names the `strict-checks` skill for the checks of every repo. ([#21](https://github.com/asabirov/frontend-skill/pull/21))
+
 ## 0.2.2 — 2026-12-01
 
 ### Changed
