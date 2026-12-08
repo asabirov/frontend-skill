@@ -1,9 +1,9 @@
 ---
 name: frontend
-description: "Rules for front-end code: layout code that holds at every width, keyboard focus and reduced motion in CSS and scripts, CSS specificity, component state, browser tests and screenshots, and installs from a frozen lockfile with a pinned package manager. Also the UI checks of `make check`: accessibility, CSS lint, page speed and screenshot comparison. Use when building, changing, reviewing or fixing front-end code. Use when adding the UI checks to a repo with screens. Not for how a screen looks, and not for server-side code. Not for the checks of every repo. The `strict-checks` skill gives those checks."
+description: "Rules for front-end code: layout code that holds at every width, keyboard focus and reduced motion in CSS and scripts, CSS specificity, component state, browser tests and screenshots, installs from a frozen lockfile with a pinned package manager, and code comments. Also the UI checks of `make check`: accessibility, CSS lint, page speed and screenshot comparison. Use when building, changing, reviewing or fixing front-end code. Use when adding the UI checks to a repo with screens. Not for how a screen looks, and not for server-side code. Not for the checks of every repo. The `strict-checks` skill gives those checks."
 license: Apache-2.0. Complete terms in LICENSE.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Frontend
@@ -56,4 +56,12 @@ Build to this floor in each change without announcing it.
 23. **Set a page-speed budget.** Run Lighthouse CI (`lhci autorun`) on the built app. Assert on budgets for the sizes, the request count and the timings. Run it 3 times. Assert on the median, because one run changes with the load of the machine. Set each budget near the measured value.
 24. **Compare screenshots.** Use Playwright `toHaveScreenshot()` at a phone width and a desktop width. Commit the reference screens. Make and compare them on one operating system, because they differ between systems. Set `updateSnapshots: "none"`, so that a test never writes a missing reference.
 25. **Use one browser for every check.** Use the Chromium that Playwright installs. Set no `channel` in the Playwright config. Set `CHROME_PATH` for Lighthouse CI to that Chromium. If that file is missing, stop with a message, because Lighthouse CI then starts an installed Google Chrome.
-26. **Fix the finding, not the rule.** Fix each finding in the code. Do not weaken a rule. Do not turn a rule off. Add no baseline file that hides old code. Pin the version of each tool.
+26. **Fix the finding, not the rule.** Fix each finding in the code. Do not weaken a rule. Do not turn a rule off, also not with a lint directive. Add no baseline file that hides old code. Pin the version of each tool.
+
+## Comments
+
+Write no comments. Names and structure explain the code. If they cannot, first try to simplify the code, or move the text to the docs and humanize it.
+One exception: one comment line that starts with `Why: ` and gives a reason that the code cannot show, such as an outside limit or an outside spec.
+Every other comment is slop, also a doc comment, an issue number, history or an author note.
+Build tags, lint directives, generated-file headers, licence headers and Rust doc comments that `clap` or `utoipa` shows to users are not comments.
+The `strict-checks` smell check fails on slop in new and changed lines.

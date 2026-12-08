@@ -47,6 +47,7 @@ Then ask your agent to build or fix a screen.
 | Lockfiles that a different npm rewrites | 18, 19 |
 | Accessibility, CSS, page-speed and screenshot faults that no check stops | 20 to 24 |
 | A check that starts a different browser on each machine | 25 |
+| Comments that say what the code does, or that hide a rule or an issue number | Comments |
 
 ## What it turned down
 
@@ -65,7 +66,7 @@ Each rule was compared with these skills. No rule conflicts with or repeats one 
 | --- | --- | --- |
 | `design` | The look: reflow at narrow widths, visible focus, reduced motion, states to render, design tokens, native controls | How code delivers those results, such as `:focus-visible` and the reduced-motion media query. No tokens or native controls |
 | `code-smells` | Code size, complexity, duplication, imports | No size or duplication limit |
-| `strict-checks` | The checks of every repo in `make check`, such as the linter, the architecture rules and the secret scan | Only the UI checks of `make check`: accessibility, CSS lint, page speed and screenshots |
+| `strict-checks` | The checks of every repo in `make check`, such as the linter, the architecture rules and the secret scan | Only the UI checks of `make check`: accessibility, CSS lint, page speed and screenshots. The comment rule, which the `strict-checks` smell check enforces |
 | `agent-browser` | How to drive a browser and take a screenshot | Which page to capture |
 | `run` | How to start the app | A fresh build before a screenshot |
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-08
+
+### Added
+
+- **No comments in code.** The agent writes no comments. One comment line that starts with `Why: ` may give a reason that the code cannot show. The `strict-checks` smell check fails on other comments in new and changed lines. Rule 26 now also forbids a lint directive that turns a rule off. ([PR](https://github.com/asabirov/frontend-skill/pull/26))
+
 ## 0.3.0 — 2026-12-02
 
 ### Added
