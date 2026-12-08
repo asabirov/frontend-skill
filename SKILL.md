@@ -63,5 +63,5 @@ Build to this floor in each change without announcing it.
 Write no comments. Names and structure explain the code. If they cannot, first try to simplify the code, or move the text to the docs and humanize it.
 One exception: one comment line that starts with `Why: ` and gives a reason that the code cannot show, such as an outside limit or an outside spec.
 Every other comment is slop, also a doc comment, an issue number, history or an author note.
-Build tags, lint directives, generated-file headers, licence headers and doc text that a tool shows as CLI help or API docs are not comments.
+Build tags, lint directives, generated-file headers, licence headers and Rust doc comments that `clap` or `utoipa` shows to users are not comments.
 The `strict-checks` smell check fails on slop in new and changed lines.
