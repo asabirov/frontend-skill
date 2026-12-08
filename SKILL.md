@@ -56,12 +56,12 @@ Build to this floor in each change without announcing it.
 23. **Set a page-speed budget.** Run Lighthouse CI (`lhci autorun`) on the built app. Assert on budgets for the sizes, the request count and the timings. Run it 3 times. Assert on the median, because one run changes with the load of the machine. Set each budget near the measured value.
 24. **Compare screenshots.** Use Playwright `toHaveScreenshot()` at a phone width and a desktop width. Commit the reference screens. Make and compare them on one operating system, because they differ between systems. Set `updateSnapshots: "none"`, so that a test never writes a missing reference.
 25. **Use one browser for every check.** Use the Chromium that Playwright installs. Set no `channel` in the Playwright config. Set `CHROME_PATH` for Lighthouse CI to that Chromium. If that file is missing, stop with a message, because Lighthouse CI then starts an installed Google Chrome.
-26. **Fix the finding, not the rule.** Fix each finding in the code. Do not weaken a rule. Do not turn a rule off. Add no baseline file that hides old code. Pin the version of each tool.
+26. **Fix the finding, not the rule.** Fix each finding in the code. Do not weaken a rule. Do not turn a rule off, also not with a lint directive. Add no baseline file that hides old code. Pin the version of each tool.
 
 ## Comments
 
-Write no comments. Names and structure explain the code. Write a rule with several conditions as named checks.
-One exception: one line that starts with `// Why: ` and gives a reason that the code cannot show, such as an outside limit or an outside spec.
-Comment slop is any other comment: what the code does, a rule in prose, an issue number, history or an author note. A Go doc comment is one too.
-Build tags, lint directives, generated-file headers and licence headers are not comments.
-The `strict-checks` smell check fails on comment slop in new and changed lines. A reviewer asks for the fix.
+Write no comments. Names and structure explain the code. If they cannot, first try to simplify the code, or move the text to the docs and humanize it.
+One exception: one comment line that starts with `Why: ` and gives a reason that the code cannot show, such as an outside limit or an outside spec.
+Every other comment is slop, also a doc comment, an issue number, history or an author note.
+Build tags, lint directives, generated-file headers, licence headers and doc text that a tool shows as CLI help or API docs are not comments.
+The `strict-checks` smell check fails on slop in new and changed lines.
