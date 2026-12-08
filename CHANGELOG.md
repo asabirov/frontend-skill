@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-08
+
+### Added
+
+- **No comments in code.** The agent writes no comments. One line that starts with `// Why: ` may give a reason that the code cannot show. The `strict-checks` smell check fails on other comments in new and changed lines, and a reviewer asks for the fix. ([PR](PRLINK))
+
 ## 0.3.0 — 2026-12-02
 
 ### Added
