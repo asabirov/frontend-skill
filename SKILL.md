@@ -46,7 +46,7 @@ Apply only the rules that fit the change. Do not restructure code unless that is
 
 ## UI checks
 
-In a repo with screens, add these checks to `make check`, next to the checks that every repo runs, such as the linter, the architecture rules and the secret scan. Run `make check` before you report a change as done.
+In a repo with screens, add these checks to `make check`, next to the checks that every repo runs. Examples of those are the linter, the architecture rules and the secret scan. Run `make check` before you report a change as done.
 
 20. **Lint accessibility in the markup** with `eslint-plugin-jsx-a11y` and its `strict` config for `.jsx` and `.tsx` files. For plain HTML with no JSX, use `@html-eslint`.
 21. **Scan every screen with axe.** Add `@axe-core/playwright` to the browser tests. Scan each screen in each state, such as empty, filled, failed and with an open drawer. Any violation fails the test.
