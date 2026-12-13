@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — Unreleased
+
+### Changed
+
+- **Shorter skill text.** The skill text is about a quarter shorter and uses plain words. Every rule and check stays the same. ([PR](https://github.com/asabirov/frontend-skill/pull/PRNUM))
+
 ## 0.4.0 — 2026-12-08
 
 ### Added
