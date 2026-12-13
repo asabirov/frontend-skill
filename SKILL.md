@@ -8,7 +8,7 @@ metadata:
 
 # Frontend
 
-Apply only the rules that fit the change. Do not restructure code unless that is the task. The visual brief or approved design decides the look. These rules decide the code.
+Apply only the rules that fit the change. Do not restructure code unless that is the task. The visual brief or approved design decides the look. These rules decide the code. Apply them in each change without announcing them.
 
 ## Layout and access
 
@@ -20,7 +20,7 @@ Apply only the rules that fit the change. Do not restructure code unless that is
 
 ## CSS
 
-6. **Keep selectors flat and equal in weight.** Use one class per rule. Never mix a type selector such as `.section p` with a class such as `.cta` on one property, because they cancel each other.
+6. **Keep selectors flat and equal in weight.** Use one class per rule. Never mix a type selector such as `.section p` with a class such as `.cta` on one property. They cancel each other.
 7. **Only the parent sets space between sections**, with `gap` or one spacing rule. Children add no outer margin.
 8. **No `!important` and no IDs for styling.** If a rule loses, fix the conflicting selector. Order styles with `@layer` or the project's scoping method.
 
@@ -41,24 +41,24 @@ Apply only the rules that fit the change. Do not restructure code unless that is
 ## Install
 
 17. **Commit the lockfile.** Never delete it to fix an install.
-18. **Install from the lockfile only.** In agent sessions and CI, use `npm ci` or a frozen-lockfile install such as `pnpm install --frozen-lockfile` or `yarn install --immutable`. Change the lockfile only to add, remove or update a dependency.
+18. **Install from the lockfile only.** In agent sessions and CI, use `npm ci` or a frozen-lockfile install. Examples are `pnpm install --frozen-lockfile` and `yarn install --immutable`. Change the lockfile only to add, remove or update a dependency.
 19. **Pin the package manager and Node.** Set `packageManager` in `package.json`, such as `"packageManager": "npm@10.9.2"`. Set the Node version in `engines` and `engine-strict=true` in `.npmrc`.
 
 ## UI checks
 
-In a repo with screens, add these checks to `make check`, next to the checks that every repo runs. Run `make check` before you report a change as done.
+In a repo with screens, add these checks to `make check`, next to the checks that every repo runs, such as the linter, the architecture rules and the secret scan. Run `make check` before you report a change as done.
 
-20. **Lint accessibility in the markup** with `eslint-plugin-jsx-a11y` and its `strict` config for `.jsx` and `.tsx` files. For plain HTML, use `@html-eslint`.
+20. **Lint accessibility in the markup** with `eslint-plugin-jsx-a11y` and its `strict` config for `.jsx` and `.tsx` files. For plain HTML with no JSX, use `@html-eslint`.
 21. **Scan every screen with axe.** Add `@axe-core/playwright` to the browser tests. Scan each screen in each state, such as empty, filled, failed and with an open drawer. Any violation fails the test.
-22. **Lint the CSS** with `stylelint` and `stylelint-config-standard`.
+22. **Lint each CSS file** with `stylelint` and `stylelint-config-standard`.
 23. **Set a page-speed budget.** Run Lighthouse CI (`lhci autorun`) on the built app 3 times. Assert on the median sizes, request count and timings. Set each budget near the measured value.
 24. **Compare screenshots** with Playwright `toHaveScreenshot()` at a phone width and a desktop width. Commit the reference screens, and make and compare them on one operating system. Set `updateSnapshots: "none"`.
 25. **Use one browser for every check:** the Chromium that Playwright installs. Set no `channel` in the Playwright config. Point `CHROME_PATH` for Lighthouse CI at that Chromium. If the file is missing, stop with a message, because Lighthouse CI would otherwise start an installed Google Chrome.
-26. **Fix the finding, not the rule.** Never weaken or turn off a rule, including with a lint directive. Add no baseline file. Pin the version of every tool.
+26. **Fix the finding, not the rule.** Never weaken or turn off a rule, including with a lint directive. Add no baseline file that hides old code. Pin the version of every tool.
 
 ## Comments
 
-Write no comments. Names and structure explain the code. If they cannot, simplify the code or move the text to the docs.
+Write no comments. Names and structure explain the code. If they cannot, simplify the code or move the text to the docs and write it in plain words.
 
 The one exception is a single line that starts with `Why: ` and gives a reason the code cannot show, such as an outside limit or spec. Every other comment is slop, including doc comments, issue numbers, history and author notes.
 
