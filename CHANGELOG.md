@@ -4,7 +4,7 @@
 
 ### Changed
 
-- **Shorter skill text.** The skill text is about a quarter shorter and uses plain words. Every rule and check stays the same. ([PR](https://github.com/asabirov/frontend-skill/pull/PRNUM))
+- **Shorter skill text.** The skill text is about a quarter shorter and uses plain words. Every rule and check stays the same. ([PR](https://github.com/asabirov/frontend-skill/pull/29))
 
 ## 0.4.0 — 2026-12-08
 
