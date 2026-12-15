@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.4.1 — Unreleased
+## 0.5.0 — Unreleased
+
+### Added
+
+- **Property-based run.** In a repo with screens, the agent runs the browser tests at a phone, a tablet and a desktop size, then one property-based run, such as Bombadil, of at most 3 minutes. In a test drive on koin-box, this set was faster, spent fewer agent tokens and found more known bugs than the browser tests at 16 sizes. The two other proposals that the owner chose for a drive did not pass, so the skill does not get them. ([#30](https://github.com/asabirov/frontend-skill/issues/30))
 
 ### Changed
 
