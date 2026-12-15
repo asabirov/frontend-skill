@@ -1,6 +1,8 @@
 # UI test drives on koin-box (issue #30)
 
-Date: 2026-12-15. Repo under test: koin-box at commit `32c4db381d3361175926d55b473a5365d3cff2ea`.
+Date: 2026-12-15. App under test: koin-box, a private app with screens.
+
+This public report gives the numbers and plain descriptions only. The drive scripts, the bug patches and the raw logs are not published, because they hold private app code.
 
 This study measures three proposals from the UI testing video study (issue #30) against the frontend skill. It does not change SKILL.md. The result is data for the owner to decide.
 
@@ -23,13 +25,7 @@ A rule passes a test only when the set with the rule is faster, spends fewer tok
 - **C** — B, then one Bombadil run (3 minute cap).
 - **D** — A, then one agent-browser review session.
 
-Only two of the 13 files walk a device-size matrix: `profile-actions.matrix.test.ts` (17 sizes) and
-`swipe.matrix.test.ts` (16 sizes). The other 11 files use one to ten fixed viewports. The plan's
-"16 sizes" and "3 sizes" therefore name those two matrix files only: `three-sizes.patch` changes
-just those two files and leaves the other 11 untouched, so set B is not "all 13 files at 3 sizes".
-Set A and set B differ only in the two matrix files.
-
-The 13 device test files: connections-sheet, export-done, kid-page-cls, language-overlap, large-screen, layout-fit, profile-actions.matrix, report-draft, settings-pages-design, sheet-focus-ring, sheet-layout, swipe-back, swipe.matrix.
+Only two of the 13 files walk a device-size matrix, one with 17 sizes and one with 16 sizes. The other 11 files use one to ten fixed viewports. The plan's "16 sizes" and "3 sizes" therefore name those two matrix files only. Set B cuts just those two files to 3 sizes and leaves the other 11 untouched, so set B is not "all 13 files at 3 sizes". Set A and set B differ only in the two matrix files.
 
 The Bombadil spec checks three custom properties (`has_title`, `no_junk_text`, `settles_to_one_root`) and the four defaults (`noHttpErrorCodes`, `noUncaughtExceptions`, `noUnhandledPromiseRejections`, `noConsoleErrors`).
 
@@ -52,7 +48,7 @@ Each bug is one patch on the clean copy. Every bug shows in the served page.
 
 Run each set on the clean copy and on each bug patch. A set finds a bug when the run fails on it. A false alarm is a failure on the clean copy. Speed is the median wall time of three complete runs (the device tests, then the Bombadil or agent step, all on one wall clock). Tokens are one fresh agent session per set on the fixed model gpt-6.3-astra (pinned with `codex exec -m gpt-6.3-astra`), each running the set three times — on the clean copy, on bug 1 and on bug 8 — reading the full output and listing the real bugs. Set D's session also drives the agent-browser review, so its usage includes the browser snapshots it read. The token metric is all input tokens (cached and uncached together), plus output and reasoning tokens.
 
-Every run uses `taskset -c 0-7 nice -n 10` on the 8-core host, Playwright Chromium headless shell for the device tests, the full Chromium build (`CHROME=.../chromium-1254/chrome-linux64/chrome`) with `--headless --no-sandbox` for Bombadil, and a standalone server with a seeded database. Nothing was pushed to koin-box.
+Every run uses `taskset -c 0-7 nice -n 10` on the 8-core host, Playwright Chromium headless shell for the device tests, the full Chromium build in headless mode for Bombadil, and a standalone server with a seeded database. Nothing was pushed to koin-box.
 
 ## Results
 
@@ -114,7 +110,7 @@ column is the whole input the model read: cached and uncached tokens together, a
 metric requires. A runs more device tests per run than B (207 vs 167), so A's session reads more
 output and costs more input tokens. The decision below compares the total tokens: input plus output plus reasoning.
 
-C's token measurement is incomplete. `run_bombadil.sh` writes the Bombadil output to `runs/<label>.log`, and `token_prompt.txt` asks the agent to read only the command output. So C's session did not read the three Bombadil logs. A fresh session that reads them can take another path, so C's real total is not known. The table keeps the measured fields only as a record.
+C's token measurement is incomplete. The Bombadil step writes its output to a log file, and the token prompt asks the agent to read only the command output. So C's session did not read the three Bombadil logs. A fresh session that reads them can take another path, so C's real total is not known. The table keeps the measured fields only as a record.
 
 ## Decision
 
