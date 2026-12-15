@@ -1,0 +1,12 @@
+diff --git a/public/screens.js b/public/screens.js
+index c1bc25d..a3571a0 100644
+--- a/public/screens.js
++++ b/public/screens.js
+@@ -204,6 +204,7 @@ function openSheet(dialog, from) {
+   // the one path every sheet uses; an overlay scrollbar reserves nothing.
+   window.__sheetLock();
+   dialog.showModal();
++  document.activeElement?.blur();
+   move(dialog, [{ opacity: 0, transform: `translateY(${space("xxl")}px)` }, { opacity: 1, transform: "none" }], "sheet");
+   dialog.dispatchEvent(new Event("sheet-open"));
+ }

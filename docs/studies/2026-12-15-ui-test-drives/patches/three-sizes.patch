@@ -1,0 +1,50 @@
+diff --git a/test/profile-actions.matrix.test.ts b/test/profile-actions.matrix.test.ts
+index 8408bbd..826e7e5 100644
+--- a/test/profile-actions.matrix.test.ts
++++ b/test/profile-actions.matrix.test.ts
+@@ -26,19 +26,9 @@ import { randomSuffix, requireDatabaseUrl } from "./db";
+ const BUDGET_MS = 15_000;
+ 
+ const SIZES: Array<[string, BrowserContextOptions]> = [
+-  ...[[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [360, 800], [466, 678], [984, 1016], [1536, 864], [2560, 1440], [720, 1024]].map(
++  ...[[390, 844], [820, 1180], [1280, 800]].map(
+     ([width, height]): [string, BrowserContextOptions] => [`${width}×${height}`, { viewport: { width, height } }],
+   ),
+-  ...["Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover"].map(
+-    (name): [string, BrowserContextOptions] => {
+-      const { defaultBrowserType: _, ...options } = devices[name]!;
+-      return [name, options];
+-    },
+-  ),
+-  ...[[466, 678], [890, 626]].map(([width, height]): [string, BrowserContextOptions] => [
+-    `iPhone Duo ${width}×${height}`,
+-    { viewport: { width, height }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+-  ]),
+ ];
+ 
+ const vitals = await Bun.file(join(import.meta.dir, "..", "node_modules", "web-vitals", "dist", "web-vitals.iife.js")).text();
+diff --git a/test/swipe.matrix.test.ts b/test/swipe.matrix.test.ts
+index e427f96..b0f6d89 100644
+--- a/test/swipe.matrix.test.ts
++++ b/test/swipe.matrix.test.ts
+@@ -18,19 +18,9 @@ import { randomSuffix, requireDatabaseUrl } from "./db";
+ const BUDGET_MS = 15_000;
+ 
+ const SIZES: Array<[string, BrowserContextOptions]> = [
+-  ...[[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [360, 800], [466, 678], [984, 1016], [1536, 864], [2560, 1440]].map(
++  ...[[390, 844], [820, 1180], [1280, 800]].map(
+     ([width, height]): [string, BrowserContextOptions] => [`${width}×${height}`, { viewport: { width, height } }],
+   ),
+-  ...["Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover"].map(
+-    (name): [string, BrowserContextOptions] => {
+-      const { defaultBrowserType: _, ...options } = devices[name]!;
+-      return [name, options];
+-    },
+-  ),
+-  ...[[466, 678], [890, 626]].map(([width, height]): [string, BrowserContextOptions] => [
+-    `iPhone Duo ${width}×${height}`,
+-    { viewport: { width, height }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+-  ]),
+ ];
+ 
+ const vitals = await Bun.file(join(import.meta.dir, "..", "node_modules", "web-vitals", "dist", "web-vitals.iife.js")).text();

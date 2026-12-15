@@ -1,0 +1,14 @@
+diff --git a/public/screens.js b/public/screens.js
+index c1bc25d..b0af655 100644
+--- a/public/screens.js
++++ b/public/screens.js
+@@ -141,6 +141,9 @@ export function scrollbarGutterWidth(innerWidth, clientWidth) {
+ // public/nav.js fetches. A kept page keeps its listeners.
+ function start() {
+   // ----- Menu: it moves and fades in, and Escape and a press outside close it -----
++  if (location.pathname === "/") {
++    setTimeout(() => { throw new Error("home page script error"); }, 0);
++  }
+   const openMenus = () => [...document.querySelectorAll("details.menu[open]")];
+   document.addEventListener("pointerdown", (event) => {
+     for (const menu of openMenus()) if (!menu.contains(event.target)) closeMenu(menu);

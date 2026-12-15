@@ -1,0 +1,12 @@
+diff --git a/public/screens.js b/public/screens.js
+index c1bc25d..6b7117d 100644
+--- a/public/screens.js
++++ b/public/screens.js
+@@ -282,7 +282,6 @@ function mount(root) {
+     });
+     dialog.addEventListener("cancel", (event) => {
+       event.preventDefault();
+-      closeSheet(dialog);
+     });
+     for (const button of dialog.querySelectorAll("[data-close]")) button.addEventListener("click", () => closeSheet(dialog));
+   }

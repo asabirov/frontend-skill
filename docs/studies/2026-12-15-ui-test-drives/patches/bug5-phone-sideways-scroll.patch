@@ -1,0 +1,12 @@
+diff --git a/public/app.css b/public/app.css
+index 5e9fc07..c511f16 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -866,3 +866,7 @@ body::before{content:"";position:fixed;z-index:2;top:0;left:0;right:0;height:env
+ @media (scripting: none){
+  .history-tools{display:none}
+ }
++
++@media (width < 481px){
++ body{min-width:560px}
++}

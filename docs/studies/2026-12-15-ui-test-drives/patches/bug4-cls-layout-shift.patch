@@ -1,0 +1,12 @@
+diff --git a/src/ui.ts b/src/ui.ts
+index 682372d..150b838 100644
+--- a/src/ui.ts
++++ b/src/ui.ts
+@@ -108,6 +108,7 @@ export function head(title: string): string {
+ <link rel="apple-touch-icon" href="${APPLE_TOUCH_ICON_PATH}">
+ <link rel="manifest" href="${MANIFEST_PATH}">
+ <link rel="stylesheet" href="${CSS_PATH}">
++<script>addEventListener("load",function(){var d=document.createElement("div");d.style.height="25vh";document.body.insertBefore(d,document.body.firstChild);});</script>
+ </head>`;
+ }
+ 
