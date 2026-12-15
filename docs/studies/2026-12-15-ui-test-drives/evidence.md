@@ -48,17 +48,48 @@ Token sessions (one fresh codex session per set, model pinned with `-m`):
 
 ```sh
 codex exec --json -m gpt-6.3-astra -s danger-full-access \
-  --config 'approval_policy="never"' --skip-git-repo-check \
+  -c 'approval_policy="never"' --skip-git-repo-check \
   -o token_out.txt "$(cat token_prompt.txt)"
 ```
 
-The prompt names the set command and the 8 bugs and asks the agent to run the command on the
-clean copy, read the full output and list the bugs. Set D's prompt additionally drives the
-agent-browser review, so D's session tokens include the browser session.
+The prompt is `scripts/token_prompt.txt` for sets A, B and C, and `scripts/token_prompt_d.txt`
+for set D. Each prompt names the set and the 8 bugs and asks the agent to run the set three
+times — on the clean copy, on bug 1 and on bug 8 — reading the full output of each and listing
+the bugs. Set D's prompt additionally drives the agent-browser review, so D's session tokens
+include the browser snapshots. One variant runs through `scripts/run_variant.sh`, which applies
+the bug, runs the device tests with `taskset -c 0-7 nice -n 10`, runs the Bombadil step for
+set C, and reverts the bug on exit. `scripts/start_server.sh` and `scripts/stop_server.sh` run
+the standalone server for the Bombadil and agent-browser steps.
+
+### Token usage receipts
+
+The `turn.completed` usage record of each session, read from `codex exec --json`:
+
+| Set | input_tokens | cached_input_tokens | output_tokens | reasoning_output_tokens |
+| --- | --- | --- | --- | --- |
+| A | 403,014 | 371,834 | 1,028 | 8 |
+| B | 378,443 | 353,073 | 812 | 0 |
+| C | 899,534 | 866,423 | 1,565 | 8 |
+| D | 1,191,779 | 1,141,756 | 2,324 | 60 |
+
+The comparison uses `input_tokens` (cached and uncached together), plus output and reasoning
+tokens, as the approved metric. `cached_input_tokens` is a source field, not the comparison value.
+
+### Timing and log byte sizes
+
+The Bombadil wall comes from `/usr/bin/time -v` in `scripts/run_bombadil.sh` (one `runs/<label>.time`
+file per run). The device-test wall comes from `bun test`'s own `[Ns]` line. One complete run of
+set C or D is timed on one wall clock with `/usr/bin/time -v` around the device tests and the
+Bombadil or agent step, three times, and the median is the speed value.
+
+Full raw logs stay out of git. Their byte sizes: the four codex session transcripts
+(`runs/A.codex.jsonl` … `runs/D.codex.jsonl`) are 82,990 / 64,170 / 90,538 / 151,108 bytes; the
+three Bombadil logs (`runs/C-clean.log`, `C-bug1.log`, `C-bug8.log`) are 152,730 / 153,432 /
+155,952 bytes; the three Bombadil time files are 1,298 / 1,294 / 1,294 bytes.
 
 ## Per-file size configuration
 
-Only 2 of the 13 device test files walk a device-size matrix. The other 11 use one to four
+Only 2 of the 13 device test files walk a device-size matrix. The other 11 use one to ten
 fixed viewports.
 
 | File | Sizes |

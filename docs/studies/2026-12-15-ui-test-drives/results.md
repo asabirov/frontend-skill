@@ -77,23 +77,22 @@ C = B (6:23.97) + a 3-minute Bombadil run. D = A (8:09.46) + the ~1:11 agent ses
 ## Token sessions
 
 One fresh codex session per set on the fixed model **gpt-6.3-astra**, pinned with
-`codex exec -m gpt-6.3-astra`. The session runs the set once on the clean copy, reads the full
-output and lists the bugs. Set D's session also drives the agent-browser review, so its usage
-includes the browser session tokens. Usage is read from each session's own `token_usage_record`.
+`codex exec -m gpt-6.3-astra`. Each session runs the set three times — on the clean copy, on
+bug 1 and on bug 8 — reads the full output and lists the bugs. Set D's session also drives the
+agent-browser review, so its usage includes the browser snapshots. Usage is read from each
+session's own `turn.completed` usage record in `codex exec --json`.
 
-| Set | Input tokens | Cached input | Fresh tokens | Output tokens | Reasoning tokens |
-| --- | --- | --- | --- | --- | --- |
-| A | 137,373 | 117,781 | 19,592 | 447 | 0 |
-| B | 160,922 | 142,111 | 18,811 | 502 | 0 |
-| C | 233,346 | 208,642 | 24,704 | 875 | 0 |
-| D | 848,308 | 786,116 | 62,192 | 1,855 | 7 |
+| Set | Input tokens (cached + uncached) | Output tokens | Reasoning tokens |
+| --- | --- | --- | --- |
+| A | 403,014 | 1,028 | 8 |
+| B | 378,443 | 812 | 0 |
+| C | 899,534 | 1,565 | 8 |
+| D | 1,191,779 | 2,324 | 60 |
 
-`input_tokens` includes the cached system prompt, which varies run-to-run (117,781 to 208,642)
-independently of the set. The per-set cost is the fresh tokens (`input − cached`): the output the
-agent actually reads for the set. C reads the Bombadil log on top of B's output (24,704 fresh), and
-D's agent-browser snapshots cost far more (62,192 fresh).
+The input column is the whole input the model read, cached and uncached together, as the approved
+metric requires. A runs more device tests per run than B (207 vs 167), so A's session reads more
+output and costs more input tokens. C reads the Bombadil log on top of B's output, and D's
+agent-browser snapshots cost the most.
 
-Each session listed the bugs the set finds on clean: none for A, B and D; C's session read the
-Bombadil log's transient `has_title` lines and called them bug 7 (a false alarm in the agent's
-reading — the clean run's two transient empty titles are not a seeded bug). The per-variant bug
-detection is verified separately in the found-bugs table of the study.
+Each session ran the clean copy, bug 1 and bug 8 and listed what each variant showed. The
+per-variant bug detection is verified separately in the found-bugs table of the study.

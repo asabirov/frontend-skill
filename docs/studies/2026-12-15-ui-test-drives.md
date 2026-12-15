@@ -18,10 +18,16 @@ A rule passes a test only when the set with the rule is faster, spends fewer tok
 
 ## The test sets
 
-- **A** — the 13 device test files at all 16 sizes. The current method.
-- **B** — the same 13 files at 3 sizes: phone 390×844, tablet 820×1180, desktop 1280×800.
+- **A** — the 13 device test files at their full per-file sizes. The current method.
+- **B** — the same 13 files, with only the two matrix files cut to 3 sizes: phone 390×844, tablet 820×1180, desktop 1280×800.
 - **C** — B, then one Bombadil run (3 minute cap).
 - **D** — A, then one agent-browser review session.
+
+Only two of the 13 files walk a device-size matrix: `profile-actions.matrix.test.ts` (17 sizes) and
+`swipe.matrix.test.ts` (16 sizes). The other 11 files use one to ten fixed viewports. The plan's
+"16 sizes" and "3 sizes" therefore name those two matrix files only: `three-sizes.patch` changes
+just those two files and leaves the other 11 untouched, so set B is not "all 13 files at 3 sizes".
+Set A and set B differ only in the two matrix files.
 
 The 13 device test files: connections-sheet, export-done, kid-page-cls, language-overlap, large-screen, layout-fit, profile-actions.matrix, report-draft, settings-pages-design, sheet-focus-ring, sheet-layout, swipe-back, swipe.matrix.
 
@@ -44,7 +50,7 @@ Each bug is one patch on the clean copy. Every bug shows in the served page.
 
 ## Method
 
-Run each set on the clean copy and on each bug patch. A set finds a bug when the run fails on it. A false alarm is a failure on the clean copy. Speed is the median wall time of three complete runs (the device tests, then the Bombadil or agent step, all on one wall clock). Tokens are one fresh agent session per set on the fixed model gpt-6.3-astra (pinned with `codex exec -m gpt-6.3-astra`), each running the set once on the clean copy, reading the full output and listing the real bugs; set D's session also drives the agent-browser review, so its usage includes the browser session tokens.
+Run each set on the clean copy and on each bug patch. A set finds a bug when the run fails on it. A false alarm is a failure on the clean copy. Speed is the median wall time of three complete runs (the device tests, then the Bombadil or agent step, all on one wall clock). Tokens are one fresh agent session per set on the fixed model gpt-6.3-astra (pinned with `codex exec -m gpt-6.3-astra`), each running the set three times — on the clean copy, on bug 1 and on bug 8 — reading the full output and listing the real bugs. Set D's session also drives the agent-browser review, so its usage includes the browser snapshots it read. The token metric is all input tokens (cached and uncached together), plus output and reasoning tokens.
 
 Every run uses `taskset -c 0-7 nice -n 10` on the 8-core host, Playwright Chromium headless shell for the device tests, the full Chromium build (`CHROME=.../chromium-1254/chrome-linux64/chrome`) with `--headless --no-sandbox` for Bombadil, and a standalone server with a seeded database. Nothing was pushed to koin-box.
 
@@ -92,38 +98,49 @@ Bombadil run explores for the full 3-minute cap, so C is slower than A.
 
 ### Tokens (one fresh session per set)
 
-Model: **gpt-6.3-astra** (pinned per session). Usage is each session's own `token_usage_record`.
+Model: **gpt-6.3-astra** (pinned per session). Each session ran the set three times: on the clean
+copy, on bug 1 and on bug 8, then listed the bugs. Usage is each session's own `turn.completed`
+usage record from `codex exec --json`.
 
-| Set | Input tokens | Cached input | Fresh tokens | Output tokens | Reasoning tokens |
-| --- | --- | --- | --- | --- | --- |
-| A | 137,373 | 117,781 | 19,592 | 447 | 0 |
-| B | 160,922 | 142,111 | 18,811 | 502 | 0 |
-| C | 233,346 | 208,642 | 24,704 | 875 | 0 |
-| D | 848,308 | 786,116 | 62,192 | 1,855 | 7 |
+| Set | Input tokens (cached + uncached) | Output tokens | Reasoning tokens |
+| --- | --- | --- | --- |
+| A | 403,014 | 1,028 | 8 |
+| B | 378,443 | 812 | 0 |
+| C | 899,534 | 1,565 | 8 |
+| D | 1,191,779 | 2,324 | 60 |
 
-D's session drives agent-browser, so its usage includes the browser session tokens. `input_tokens`
-includes a cached system prompt that varies run-to-run (117,781 to 208,642) independently of the
-set; the per-set cost is the fresh tokens (`input − cached`), used for the decision comparison.
+D's session drives agent-browser, so its usage includes the browser snapshots it read. The input
+column is the whole input the model read: cached and uncached tokens together, as the approved
+metric requires. A runs more device tests per run than B (207 vs 167), so A's session reads more
+output and costs more input tokens.
 
 ## Decision
 
 Each rule passes a test only when its "with the rule" set is faster, spends fewer tokens and finds the same bugs or more than its "without the rule" set.
 
-| Rule | Faster | Fewer tokens | Same or more bugs | Verdict |
+Quality is the count of bugs a set finds, minus its false alarms on the clean copy. A false alarm
+is one distinct check property that fires on the clean copy; its many repeated events still count
+as one false alarm. So C's clean run (168 `noHttpErrorCodes` events plus 2 `has_title` events, two
+categories) counts 2 against it: C is 7 − 2 = 5, A is 6 − 0 = 6.
+
+| Rule | Faster | Fewer tokens | Same or more bugs (quality) | Verdict |
 | --- | --- | --- | --- | --- |
-| 1 Add Bombadil (C vs A) | ✗ (9:27.41 vs 8:09.46) | ✗ (24,704 vs 19,592) | ✓ (7 vs 6) | Fails |
-| 2 Keep 16 sizes (A vs B) | ✗ (8:09.46 vs 6:23.97) | ✗ (19,592 vs 18,811) | ✓ (6 vs 6) | Fails |
-| 4 No agentic browser (A vs D) | ✓ (8:09.46 vs 9:23.90) | ✓ (19,592 vs 62,192) | ✗ (6 vs 8) | Fails |
+| 1 Add Bombadil (C vs A) | ✗ (9:27.41 vs 8:09.46) | ✗ (899,534 vs 403,014) | ✗ (5 vs 6) | Fails |
+| 2 Keep 16 sizes (A vs B) | ✗ (8:09.46 vs 6:23.97) | ✗ (403,014 vs 378,443) | ✓ (6 vs 6) | Fails |
+| 4 No agentic browser (A vs D) | ✓ (8:09.46 vs 9:23.90) | ✓ (403,014 vs 1,191,779) | ✗ (6 vs 8) | Fails |
 
 Notes for the owner:
 
-- Rule 1 fails on speed and tokens. Once Bombadil really explores for the 3-minute cap (full Chromium
-  with `--headless`; the headless shell and a missing flag both stop with `no actions available`),
-  C is 1:17.95 slower and 5,112 fresh tokens heavier than A, and it still misses bug 8 — Bombadil
-  0.8.1 reports 0 `noUncaughtExceptions` for the uncaught `setTimeout` error. It does add bug 7 (7 vs 6),
-  and its raw spec also raises 168 `noHttpErrorCodes` and 2 `has_title` false alarms on the clean copy.
-- Rule 2 fails. The 16-size matrix is 1:45.49 slower than the 3-size matrix and 781 fresh tokens heavier,
-  and both find the same six bugs. The 3-size matrix loses no bug.
-- Rule 4 fails on bugs only. The agent session is slower and much costlier to add, but the agent found
-  the two bugs the device matrix misses — the empty title and, unlike Bombadil, the home page script
-  error. Adding the agent to CI costs ~1:14 and 42,600 fresh tokens per run.
+- Rule 1 fails on speed, tokens and quality. Once Bombadil really explores for the 3-minute cap (full
+  Chromium with `--headless`; the headless shell and a missing flag both stop with `no actions
+  available`), C is 1:17.95 slower and 496,520 input tokens heavier than A, and it still misses
+  bug 8 — Bombadil 0.8.1 reports 0 `noUncaughtExceptions` for the uncaught `setTimeout` error. It
+  adds bug 7 (7 vs 6), but its clean-copy false alarms count against it: 168 `noHttpErrorCodes` and
+  2 `has_title` events, two categories, so C's quality is 7 − 2 = 5 against A's 6.
+- Rule 2 fails on speed and tokens. The two matrix files at their full sizes are 1:45.49 slower
+  than their 3-size form, and A's session is 24,571 input tokens heavier, while both find the same
+  six bugs. The 3-size matrix loses no bug.
+- Rule 4 fails on bugs only. The agent session is slower and much costlier to add (788,765 more input
+  tokens), but the agent found the two bugs the device matrix misses — the empty title and, unlike
+  Bombadil, the home page script error. Adding the agent to CI costs ~1:14 and ~789,000 input tokens
+  per run.

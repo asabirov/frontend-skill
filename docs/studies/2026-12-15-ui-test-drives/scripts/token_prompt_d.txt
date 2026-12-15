@@ -1,0 +1,38 @@
+You are a UI test driver. You measure test set D of the koin-box web app: the 13 device test files, then one agent-browser review session. You run it on the clean copy and on two seeded bug variants, then list the bugs the set finds.
+
+The 13 device test files run with this one command, after you change into the koin-box directory:
+
+  cd /tmp/builder-hard-30-frontend-skill/koin-box
+  DATABASE_URL=postgres://postgres:postgres@127.0.0.1:55433/kids_bank taskset -c 0-7 nice -n 10 bun test test/connections-sheet.test.ts test/export-done.test.ts test/kid-page-cls.test.ts test/language-overlap.test.ts test/large-screen.test.ts test/layout-fit.test.ts test/profile-actions.matrix.test.ts test/report-draft.test.ts test/settings-pages-design.test.ts test/sheet-focus-ring.test.ts test/sheet-layout.test.ts test/swipe-back.test.ts test/swipe.matrix.test.ts
+
+Do these steps three times: first on the clean copy, then on the bug1 copy, then on the bug8 copy. Read the full output of each command.
+
+Before the clean run apply no patch. Before the bug1 run run: git apply /tmp/builder-hard-30-frontend-skill/patches/bug1-focus-leaves-drawer.patch. Before the bug8 run run: git apply /tmp/builder-hard-30-frontend-skill/patches/bug8-script-error.patch.
+
+For each of the three copies, in this order:
+1. Run the device test command above and read its full output. A failing device test shows a bug, so do not stop at a failure.
+2. Start the standalone server: /tmp/builder-hard-30-frontend-skill/start_server.sh
+3. Read the cookie from /tmp/builder-hard-30-frontend-skill/cookie.txt, then drive the agent-browser CLI (on PATH as agent-browser) with these commands, reading the output of each:
+   - agent-browser cookies set __Host-session "$(cat /tmp/builder-hard-30-frontend-skill/cookie.txt)" --url http://localhost:3100 --secure --path /
+   - agent-browser open http://localhost:3100
+   - agent-browser get title
+   - agent-browser snapshot -i
+   - agent-browser get url
+   - agent-browser errors
+   - agent-browser open http://localhost:3100/kids/1/deposit
+   - agent-browser snapshot -i
+   - Fill the amount input with 5 and press the submit button, then read the page again with agent-browser snapshot -i.
+4. Stop the server: /tmp/builder-hard-30-frontend-skill/stop_server.sh
+5. Revert the patch with git apply -R on the same patch file (nothing to revert on the clean copy).
+
+The eight seeded bugs are:
+1. Focus leaves an open drawer.
+2. Escape does not close a drawer.
+3. A fixed element moves by more than 1 px.
+4. A layout shift (CLS) above 0.1.
+5. The page scrolls sideways at a phone size.
+6. A form submit returns HTTP 500.
+7. A page has an empty title.
+8. A script error on one page.
+
+Report the bugs the set found, one per line as "bug N: evidence". If a copy shows no bug, write "no bugs" for it. Keep the report under 20 lines.
