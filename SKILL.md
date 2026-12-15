@@ -1,9 +1,9 @@
 ---
 name: frontend
-description: "Rules for front-end code: layout at every width, keyboard focus, reduced motion, CSS specificity, component state, browser tests and screenshots, lockfile installs with a pinned package manager, and code comments. Also the UI checks of `make check`: accessibility, CSS lint, page speed, screenshot comparison and a property-based run. Use when building, changing, reviewing or fixing front-end code, or when adding the UI checks to a repo with screens. Not for how a screen looks, server-side code, or the checks that every repo runs."
+description: "Rules for front-end code: layout at every width, keyboard focus, reduced motion, CSS specificity, component state, browser tests and screenshots, lockfile installs with a pinned package manager, and code comments. Also the UI checks of `make check`: accessibility, CSS lint, page speed and screenshot comparison. Use when building, changing, reviewing or fixing front-end code, or when adding the UI checks to a repo with screens. Not for how a screen looks, server-side code, or the checks that every repo runs."
 license: Apache-2.0. Complete terms in LICENSE.
 metadata:
-  version: "0.5.0"
+  version: "0.4.1"
 ---
 
 # Frontend
@@ -54,8 +54,7 @@ In a repo with screens, add these checks to `make check`, next to the checks tha
 23. **Set a page-speed budget.** Run Lighthouse CI (`lhci autorun`) on the built app 3 times. Assert on the median sizes, request count and timings. Set each budget near the measured value.
 24. **Compare screenshots** with Playwright `toHaveScreenshot()` at a phone width and a desktop width. Commit the reference screens, and make and compare them on one operating system. Set `updateSnapshots: "none"`.
 25. **Use one browser for every check:** the Chromium that Playwright installs. Set no `channel` in the Playwright config. Point `CHROME_PATH` for Lighthouse CI at that Chromium. If the file is missing, stop with a message, because Lighthouse CI would otherwise start an installed Google Chrome.
-26. **Explore with one property-based run.** Run the browser tests at a phone, a tablet and a desktop size. Then run one property-based run of at most 3 minutes, such as Bombadil, on the served page. It clicks and types at random, and it fails on an HTTP error, an uncaught script error, a console error or an empty page title. It covers states that the example tests do not encode. In a [test drive](https://github.com/asabirov/frontend-skill/blob/main/docs/studies/2026-12-15-ui-test-drives.md), this set was faster than the browser tests at 16 sizes (7:15 against 9:02). It spent fewer agent tokens (385,038 against 459,617) and found more of 8 known bugs (8 against 6).
-27. **Fix the finding, not the rule.** Never weaken or turn off a rule, including with a lint directive. Add no baseline file that hides old code. Pin the version of every tool.
+26. **Fix the finding, not the rule.** Never weaken or turn off a rule, including with a lint directive. Add no baseline file that hides old code. Pin the version of every tool.
 
 ## Comments
 
