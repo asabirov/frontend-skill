@@ -1,86 +1,99 @@
-# Raw run data
+# Raw run data (corrected 2026-12-15)
 
 koin-box commit: `32c4db381d3361175926d55b473a5365d3cff2ea`.
-Every run used `taskset -c 0-7 nice -n 10`. Playwright used the Chrome headless shell. Bombadil used the Chrome headless shell with `--chrome-variant headless-shell` and `CHROME` set to the Playwright cache. The standalone server seeded one family (Robin, kids Mia and Leo).
+Every run used `taskset -c 0-7 nice -n 10`. Playwright used the Chrome headless shell
+(`bun x playwright-core install --only-shell chromium`). Bombadil used the **full** Chromium build
+with `--headless --no-sandbox` (`CHROME=/home/orca/.cache/ms-playwright/chromium-1254/chrome-linux64/chrome`);
+the headless shell stops every run with `no actions available`. The standalone server
+(`scripts/serve.ts`) seeded one family (Robin, kids Mia and Leo) and served on :3100.
+
+The round-1 numbers were re-measured because the earlier Bombadil runs stopped before exploring
+and the C/D walls summed component medians instead of timing three complete runs. Full evidence:
+`evidence.md`.
 
 ## Device tests (sets A and B)
 
-Set A runs the 13 files at 16 sizes. Set B runs the same 13 files at 3 sizes (the `three-sizes.patch`).
+Set A runs the 13 files at the full per-file sizes. Set B runs the same 13 files at 3 sizes
+(`three-sizes.patch`, which changes only the two matrix files).
 
 | Set | Variant | Wall | rc | Pass | Fail | expect() |
 | --- | --- | --- | --- | --- | --- | --- |
-| B | clean c1 | 7:19.66 | 0 | 167 | 0 | 2980 |
-| B | clean c2 | 7:13.18 | 0 | 167 | 0 | 2980 |
-| B | clean c3 | 7:03.03 | 0 | 167 | 0 | 2980 |
-| B | bug1 | 6:52.03 | 1 | 164 | 3 | 2350 |
-| B | bug2 | 7:12.94 | 1 | 163 | 4 | 2374 |
-| B | bug3 | 6:49.41 | 1 | 161 | 6 | 2252 |
-| B | bug4 | 6:31.50 | 1 | 148 | 19 | 1708 |
-| B | bug5 | 6:28.80 | 1 | 138 | 29 | 2167 |
-| B | bug6 | 7:08.82 | 1 | 161 | 6 | 2746 |
-| B | bug7 | 6:47.60 | 0 | 167 | 0 | 2980 |
-| B | bug8 | 6:49.44 | 0 | 167 | 0 | 2980 |
-| A | clean c1 | 9:01.04 | 0 | 207 | 0 | 8800 |
-| A | clean c2 | 9:08.04 | 0 | 207 | 0 | 8800 |
-| A | clean c3 | 9:02.13 | 0 | 207 | 0 | 8800 |
-| A | bug1 | 7:43.51 | 1 | 190 | 17 | 5230 |
-| A | bug2 | 9:15.26 | 1 | 189 | 18 | 5366 |
-| A | bug3 | 7:44.09 | 1 | 187 | 20 | 4992 |
-| A | bug4 | 7:41.83 | 1 | 162 | 45 | 4692 |
-| A | bug5 | 7:53.29 | 1 | 160 | 47 | 5425 |
-| A | bug6 | 10:26.27 | 1 | 188 | 19 | 7591 |
-| A | bug7 | 9:25.96 | 0 | 207 | 0 | 8800 |
-| A | bug8 | 9:12.13 | 0 | 207 | 0 | 8800 |
+| A | clean c1 | 8:02.58 | 0 | 207 | 0 | 8800 |
+| A | clean c2 | 8:17.28 | 0 | 207 | 0 | 8800 |
+| A | clean c3 | 8:09.46 | 0 | 207 | 0 | 8800 |
+| B | clean c1 | 6:18.88 | 0 | 167 | 0 | 2980 |
+| B | clean c2 | 6:23.97 | 0 | 167 | 0 | 2980 |
+| B | clean c3 | 6:34.37 | 0 | 167 | 0 | 2980 |
 
-Medians of the clean runs: A 9:02.13, B 7:13.18.
+Medians of the clean runs: A **8:09.46**, B **6:23.97**.
+
+Bug variants re-measured (the device tests fail on bugs 1–6 and pass on 7–8, the same at 16 and
+3 sizes; each failure's measured value is in `evidence.md`): bug1 `focus on open` fails, bug2
+stalls on `Escape`, bug3 fixed element moves 20 px, bug4 CLS 0.25, bug5 horizontal scroll 170 px,
+bug6 deposit submit returns 500. bug7 and bug8 leave all device tests passing.
 
 ## Bombadil (set C exploration half)
 
-One `bombadil browser test` run per variant, `--time-limit 3m`. Violation counts by property. Every run stopped early with `no actions available`.
+One `bombadil browser test` run per variant, `--time-limit 3m`, full Chromium. The runs really
+explore: the clean run performs 2750 actions and reaches the entry form.
 
-| Variant | Wall | has_title | no_junk_text | settles_to_one_root | noHttpErrorCodes | noUncaughtExceptions | noUnhandledPromiseRejections | noConsoleErrors |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| clean c1 | 0:01.59 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| clean c2 | 0:08.70 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| clean c3 | 0:01.08 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| bug1 | 0:10.87 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| bug2 | 0:01.67 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| bug3 | 0:03.46 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| bug4 | 0:46.50 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| bug5 | 0:00.87 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| bug6 | 0:00.94 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| bug7 | 0:07.26 | 79 | 0 | 0 | 0 | 0 | 0 | 0 |
-| bug8 | 0:02.35 | 0 | 0 | 0 | 0 | 7 | 0 | 0 |
+| Variant | Wall | actions | has_title | noHttpErrorCodes | noUncaughtExceptions |
+| --- | --- | --- | --- | --- | --- |
+| clean c1 | 3:00 | 2750 | 2 | 168 | 0 |
+| bug7 | 0:45 | — | 105 | 70 | 0 |
+| bug8 | 0:45 | — | 0 | 103 | 0 |
 
-Median clean Bombadil wall: 0:01.59.
+The 3-minute clean run is the spec's cap. On clean, `noHttpErrorCodes` fires 168 times because the
+entry form returns HTTP 422 to the random inputs Bombadil types (a false alarm), and `has_title`
+fires twice on a transient empty title during the Back navigation. Bombadil adds bug 7 (empty
+title, 105 violations) but **not** bug 8: it reports 0 `noUncaughtExceptions` for the uncaught
+error thrown from a `setTimeout` on the home page. The agent catches bug 8 instead.
 
 ## Agent review (set D agent half)
 
-One codex session per variant with agent-browser. Findings below are the agent's reported bug list.
+One codex session driving agent-browser per variant, with a fixed prompt (`scripts/agent_prompt.txt`).
+The agent checks the title and page errors, opens the deposit page and submits the form.
 
 | Variant | Wall | Findings |
 | --- | --- | --- |
-| clean | 0:35.03 | [] |
-| bug1 | 0:35.79 | [] |
-| bug2 | 0:34.02 | [] |
-| bug3 | 1:40.23 | [] |
-| bug4 | 0:47.66 | [] |
-| bug5 | 0:36.44 | Horizontal scrolling on mobile |
-| bug6 | 0:37.96 | [] |
-| bug7 | 0:41.19 | Missing home page title |
-| bug8 | 0:31.37 | Home page JavaScript error |
+| clean | 1:11.22 | no bugs (`errors` = [], `get title` = Home) |
+| bug7 | — | empty home page title |
+| bug8 | — | `Error: home page script error` from `agent-browser errors` |
 
-Median clean agent wall: 0:35.03 (from 0:35.03, 0:34.52, 0:39.64).
+## Complete runs (sets C and D, three complete runs each)
+
+A complete run is one wall clock: the device tests, then the Bombadil run (C) or the agent-browser
+session (D).
+
+| Set | c1 | c2 | c3 | Median |
+| --- | --- | --- | --- | --- |
+| A | 8:02.58 | 8:17.28 | 8:09.46 | **8:09.46** |
+| B | 6:18.88 | 6:23.97 | 6:34.37 | **6:23.97** |
+| C | 9:27.41 | 9:32.85 | 9:25.52 | **9:27.41** |
+| D | 9:18.95 | 9:26.38 | 9:23.90 | **9:23.90** |
+
+C = B (6:23.97) + a 3-minute Bombadil run. D = A (8:09.46) + the ~1:11 agent session.
 
 ## Token sessions
 
-One fresh codex session per set, running the set on clean, bug1 and bug8, on the default Codex model (ChatGPT account).
+One fresh codex session per set on the fixed model **gpt-6.3-astra**, pinned with
+`codex exec -m gpt-6.3-astra`. The session runs the set once on the clean copy, reads the full
+output and lists the bugs. Set D's session also drives the agent-browser review, so its usage
+includes the browser session tokens. Usage is read from each session's own `token_usage_record`.
 
-| Set | Input tokens | Output tokens | Reasoning tokens | Cached input |
-| --- | --- | --- | --- | --- |
-| A | 459,617 | 1,358 | 7 | 449,776 |
-| B | 313,278 | 842 | 0 | 291,583 |
-| C | 385,038 | 1,162 | 7 | 356,888 |
-| D | 514,795 | 1,465 | 34 | 503,293 |
+| Set | Input tokens | Cached input | Fresh tokens | Output tokens | Reasoning tokens |
+| --- | --- | --- | --- | --- | --- |
+| A | 137,373 | 117,781 | 19,592 | 447 | 0 |
+| B | 160,922 | 142,111 | 18,811 | 502 | 0 |
+| C | 233,346 | 208,642 | 24,704 | 875 | 0 |
+| D | 848,308 | 786,116 | 62,192 | 1,855 | 7 |
 
-Each session listed the correct bugs: clean [], bug1 [focus leaves an open drawer], bug8 [] for A and B; bug8 [uncaught home page script error] for C and D.
+`input_tokens` includes the cached system prompt, which varies run-to-run (117,781 to 208,642)
+independently of the set. The per-set cost is the fresh tokens (`input − cached`): the output the
+agent actually reads for the set. C reads the Bombadil log on top of B's output (24,704 fresh), and
+D's agent-browser snapshots cost far more (62,192 fresh).
+
+Each session listed the bugs the set finds on clean: none for A, B and D; C's session read the
+Bombadil log's transient `has_title` lines and called them bug 7 (a false alarm in the agent's
+reading — the clean run's two transient empty titles are not a seeded bug). The per-variant bug
+detection is verified separately in the found-bugs table of the study.
