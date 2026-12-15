@@ -106,7 +106,7 @@ usage record from `codex exec --json`.
 | --- | --- | --- | --- | --- |
 | A | 403,014 | 1,028 | 8 | 404,050 |
 | B | 378,443 | 812 | 0 | 379,255 |
-| C | 899,534 | 1,565 | 8 | 901,107 (lower bound) |
+| C | 899,534 | 1,565 | 8 | 901,107 (incomplete, not used) |
 | D | 1,191,779 | 2,324 | 60 | 1,194,163 |
 
 D's session drives agent-browser, so its usage includes the browser snapshots it read. The input
@@ -114,7 +114,7 @@ column is the whole input the model read: cached and uncached tokens together, a
 metric requires. A runs more device tests per run than B (207 vs 167), so A's session reads more
 output and costs more input tokens. The decision below compares the total tokens: input plus output plus reasoning.
 
-C's total is a lower bound. `run_bombadil.sh` writes the Bombadil output to `runs/<label>.log`, and `token_prompt.txt` asks the agent to read only the command output. So C's session did not read the three Bombadil logs. A session that reads them reads more input, so C's real total is higher than 901,107. It is already more than A's 404,050, so the rule 1 token verdict does not change.
+C's token measurement is incomplete. `run_bombadil.sh` writes the Bombadil output to `runs/<label>.log`, and `token_prompt.txt` asks the agent to read only the command output. So C's session did not read the three Bombadil logs. A fresh session that reads them can take another path, so C's real total is not known. The table keeps the measured fields only as a record.
 
 ## Decision
 
@@ -127,15 +127,15 @@ categories) counts 2 against it: C is 7 − 2 = 5, A is 6 − 0 = 6.
 
 | Rule | Faster | Fewer tokens | Same or more bugs (quality) | Verdict |
 | --- | --- | --- | --- | --- |
-| 1 Add Bombadil (C vs A) | ✗ (9:27.41 vs 8:09.46) | ✗ (901,107 or more vs 404,050) | ✗ (5 vs 6) | Fails |
+| 1 Add Bombadil (C vs A) | ✗ (9:27.41 vs 8:09.46) | Unknown (C not measured) | ✗ (5 vs 6) | Fails |
 | 2 Keep 16 sizes (A vs B) | ✗ (8:09.46 vs 6:23.97) | ✗ (404,050 vs 379,255) | ✓ (6 vs 6) | Fails |
 | 4 No agentic browser (A vs D) | ✓ (8:09.46 vs 9:23.90) | ✓ (404,050 vs 1,194,163) | ✗ (6 vs 8) | Fails |
 
 Notes for the owner:
 
-- Rule 1 fails on speed, tokens and quality. Once Bombadil really explores for the 3-minute cap (full
+- Rule 1 fails on speed and quality. Its token test is unknown, because C's token session is incomplete. Once Bombadil really explores for the 3-minute cap (full
   Chromium with `--headless`; the headless shell and a missing flag both stop with `no actions
-  available`), C is 1:17.95 slower and at least 497,057 total tokens heavier than A, and it still misses
+  available`), C is 1:17.95 slower than A, and it still misses
   bug 8 — Bombadil 0.8.1 reports 0 `noUncaughtExceptions` for the uncaught `setTimeout` error. It
   adds bug 7 (7 vs 6), but its clean-copy false alarms count against it: 168 `noHttpErrorCodes` and
   2 `has_title` events, two categories, so C's quality is 7 − 2 = 5 against A's 6.
