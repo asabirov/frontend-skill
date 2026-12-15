@@ -102,17 +102,19 @@ Model: **gpt-6.3-astra** (pinned per session). Each session ran the set three ti
 copy, on bug 1 and on bug 8, then listed the bugs. Usage is each session's own `turn.completed`
 usage record from `codex exec --json`.
 
-| Set | Input tokens (cached + uncached) | Output tokens | Reasoning tokens |
-| --- | --- | --- | --- |
-| A | 403,014 | 1,028 | 8 |
-| B | 378,443 | 812 | 0 |
-| C | 899,534 | 1,565 | 8 |
-| D | 1,191,779 | 2,324 | 60 |
+| Set | Input tokens (cached + uncached) | Output tokens | Reasoning tokens | Total tokens |
+| --- | --- | --- | --- | --- |
+| A | 403,014 | 1,028 | 8 | 404,050 |
+| B | 378,443 | 812 | 0 | 379,255 |
+| C | 899,534 | 1,565 | 8 | 901,107 (lower bound) |
+| D | 1,191,779 | 2,324 | 60 | 1,194,163 |
 
 D's session drives agent-browser, so its usage includes the browser snapshots it read. The input
 column is the whole input the model read: cached and uncached tokens together, as the approved
 metric requires. A runs more device tests per run than B (207 vs 167), so A's session reads more
-output and costs more input tokens.
+output and costs more input tokens. The decision below compares the total tokens: input plus output plus reasoning.
+
+C's total is a lower bound. `run_bombadil.sh` writes the Bombadil output to `runs/<label>.log`, and `token_prompt.txt` asks the agent to read only the command output. So C's session did not read the three Bombadil logs. A session that reads them reads more input, so C's real total is higher than 901,107. It is already more than A's 404,050, so the rule 1 token verdict does not change.
 
 ## Decision
 
@@ -125,22 +127,22 @@ categories) counts 2 against it: C is 7 − 2 = 5, A is 6 − 0 = 6.
 
 | Rule | Faster | Fewer tokens | Same or more bugs (quality) | Verdict |
 | --- | --- | --- | --- | --- |
-| 1 Add Bombadil (C vs A) | ✗ (9:27.41 vs 8:09.46) | ✗ (899,534 vs 403,014) | ✗ (5 vs 6) | Fails |
-| 2 Keep 16 sizes (A vs B) | ✗ (8:09.46 vs 6:23.97) | ✗ (403,014 vs 378,443) | ✓ (6 vs 6) | Fails |
-| 4 No agentic browser (A vs D) | ✓ (8:09.46 vs 9:23.90) | ✓ (403,014 vs 1,191,779) | ✗ (6 vs 8) | Fails |
+| 1 Add Bombadil (C vs A) | ✗ (9:27.41 vs 8:09.46) | ✗ (901,107 or more vs 404,050) | ✗ (5 vs 6) | Fails |
+| 2 Keep 16 sizes (A vs B) | ✗ (8:09.46 vs 6:23.97) | ✗ (404,050 vs 379,255) | ✓ (6 vs 6) | Fails |
+| 4 No agentic browser (A vs D) | ✓ (8:09.46 vs 9:23.90) | ✓ (404,050 vs 1,194,163) | ✗ (6 vs 8) | Fails |
 
 Notes for the owner:
 
 - Rule 1 fails on speed, tokens and quality. Once Bombadil really explores for the 3-minute cap (full
   Chromium with `--headless`; the headless shell and a missing flag both stop with `no actions
-  available`), C is 1:17.95 slower and 496,520 input tokens heavier than A, and it still misses
+  available`), C is 1:17.95 slower and at least 497,057 total tokens heavier than A, and it still misses
   bug 8 — Bombadil 0.8.1 reports 0 `noUncaughtExceptions` for the uncaught `setTimeout` error. It
   adds bug 7 (7 vs 6), but its clean-copy false alarms count against it: 168 `noHttpErrorCodes` and
   2 `has_title` events, two categories, so C's quality is 7 − 2 = 5 against A's 6.
 - Rule 2 fails on speed and tokens. The two matrix files at their full sizes are 1:45.49 slower
-  than their 3-size form, and A's session is 24,571 input tokens heavier, while both find the same
+  than their 3-size form, and A's session is 24,795 total tokens heavier, while both find the same
   six bugs. The 3-size matrix loses no bug.
-- Rule 4 fails on bugs only. The agent session is slower and much costlier to add (788,765 more input
+- Rule 4 fails on bugs only. The agent session is slower and much costlier to add (790,113 more total
   tokens), but the agent found the two bugs the device matrix misses — the empty title and, unlike
-  Bombadil, the home page script error. Adding the agent to CI costs ~1:14 and ~789,000 input tokens
+  Bombadil, the home page script error. Adding the agent to CI costs ~1:14 and ~790,000 total tokens
   per run.
