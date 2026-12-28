@@ -1,9 +1,9 @@
 ---
 name: frontend
-description: "Rules for front-end code: layout at every width, keyboard focus, reduced motion, CSS specificity, component state, browser tests and screenshots, lockfile installs with a pinned package manager, and code comments. Also the UI checks of `make check`: accessibility, CSS lint, page speed and screenshot comparison. Use when building, changing, reviewing or fixing front-end code, or when adding the UI checks to a repo with screens. Not for how a screen looks, server-side code, or the checks that every repo runs."
+description: "Rules for front-end code: layout at every width, keyboard focus, reduced motion, CSS specificity, component state, browser tests and screenshots, lockfile installs with a pinned package manager, and code comments. Also the UI checks of `make check`: accessibility, CSS lint, page speed, screenshot comparison and the kit rules of each changed story. Use when building, changing, reviewing or fixing front-end code, or when adding the UI checks to a repo with screens. Not for how a screen looks, server-side code, or the checks that every repo runs."
 license: Apache-2.0. Complete terms in LICENSE.
 metadata:
-  version: "0.4.1"
+  version: "0.5.0"
 ---
 
 # Frontend
@@ -54,7 +54,8 @@ In a repo with screens, add these checks to `make check`, next to the checks tha
 23. **Set a page-speed budget.** Run Lighthouse CI (`lhci autorun`) on the built app 3 times. Assert on the median sizes, request count and timings. Set each budget near the measured value.
 24. **Compare screenshots** with Playwright `toHaveScreenshot()` at a phone width and a desktop width. Commit the reference screens, and make and compare them on one operating system. Set `updateSnapshots: "none"`.
 25. **Use one browser for every check:** the Chromium that Playwright installs. Set no `channel` in the Playwright config. Point `CHROME_PATH` for Lighthouse CI at that Chromium. If the file is missing, stop with a message, because Lighthouse CI would otherwise start an installed Google Chrome.
-26. **Fix the finding, not the rule.** Never weaken or turn off a rule, including with a lint directive. Add no baseline file that hides old code. Pin the version of every tool.
+26. **Measure the kit rules on each changed story.** This applies to a repo with a UI kit with rule pages, such as `DESIGN.md`. Give each kit rule that has a number a browser test, such as spacing, sizes, contrast and token use. Run the tests on each story whose file or rendered components changed since the merge base. Run them at a phone 390×844, a tablet 820×1180 and a laptop 1280×800. A rule break fails the check with the rule, the story, the size and the measured value. Write one evidence bundle for the design review in a git-ignored `ui-evidence/` folder. Put each measured value in its `report.json`. Add a screenshot of each story at each size.
+27. **Fix the finding, not the rule.** Never weaken or turn off a rule, including with a lint directive. Add no baseline file that hides old code. Pin the version of every tool.
 
 ## Comments
 
