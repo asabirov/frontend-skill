@@ -6,6 +6,8 @@
 
 - **Kit rules on each changed story.** In a repo with a UI kit with rule pages, the UI check measures the kit rules on each changed story at 3 sizes. A rule break fails the check with its measured value. The check writes one evidence bundle of values and screenshots for the design review. Rule 26 holds it, and the last rule is now rule 27. ([#32](https://github.com/asabirov/frontend-skill/issues/32))
 
+## 0.4.1 — 2026-12-13
+
 ### Changed
 
 - **Shorter skill text.** The skill text is about a quarter shorter and uses plain words. Every rule and check stays the same. ([PR](https://github.com/asabirov/frontend-skill/pull/29))
